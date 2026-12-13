@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>भूखा गड्डा — Hungry Hole</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hud-bar" aria-label="गेम जानकारी और कंट्रोल">
+      <div class="hud-brand">
+        <span class="brand-icon" aria-hidden="true">👀</span>
+        <span class="brand-title">भूखा गड्डा</span>
+      </div>
+
+      <div class="hud-stats" role="status" aria-live="polite">
+        <div class="stat-pill">
+          <span class="stat-label">स्कोर</span>
+          <strong id="hud-score" class="stat-value">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">खाया</span>
+          <strong id="hud-progress" class="stat-value">0%</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">स्तर</span>
+          <strong id="hud-tier" class="stat-value">1/5</strong>
+        </div>
+        <div class="stat-pill" title="टॉम और जेरी पकड़े">
+          <span class="stat-label">🐱🐭</span>
+          <strong id="hud-caught" class="stat-value">0</strong>
+        </div>
+        <div class="stat-pill" id="timer-pill">
+          <span class="stat-label">समय</span>
+          <strong id="hud-time" class="stat-value">∞</strong>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <a href="fish.html" class="nav-game-btn" title="मछली वाला गेम खेलें">
+          <span aria-hidden="true">🐟</span>
+          <span>मछली गेम</span>
+        </a>
+        <button id="btn-sound" type="button" class="icon-btn" aria-label="आवाज़ बंद या चालू करें" title="आवाज़">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+        <button id="btn-pause" type="button" class="icon-btn" aria-label="गेम रोकें या चलाएं" title="रोकें / चलाएं (P)">
+          <span id="pause-icon" aria-hidden="true">⏸️</span>
+        </button>
+        <button id="btn-restart" type="button" class="icon-btn" aria-label="गेम फिर से शुरू करें" title="फिर से शुरू करें">
+          <span aria-hidden="true">🔄</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas
+        id="game-canvas"
+        tabindex="0"
+        aria-label="भूखा गड्डा गेम कैनवास — माउस, टच या एरो की से दो आँखों वाले गड्डे को चलाएं"
+      ></canvas>
+
+      <div id="banner-toast" class="banner-toast" aria-live="polite" hidden></div>
+
+      <div class="controls-hint" id="controls-hint">
+        माउस / उंगली से खींचें या <kbd>WASD</kbd> / <kbd>↑↓←→</kbd> दबाएं
+      </div>
+    </main>
+  </div>
+
+  <!-- Start / Mode Selection Modal (native dialog per Modern Web Guidance) -->
+  <dialog id="start-dialog" aria-labelledby="start-title" closedby="none">
+    <div class="modal-card">
+      <div class="hero-hole-preview" aria-hidden="true">
+        <div class="preview-pit">
+          <div class="preview-teeth preview-teeth-top">
+            <span class="tooth fang"></span>
+            <span class="tooth"></span>
+            <span class="tooth"></span>
+            <span class="tooth"></span>
+            <span class="tooth fang"></span>
+          </div>
+          <div class="preview-teeth preview-teeth-bottom">
+            <span class="tooth fang"></span>
+            <span class="tooth"></span>
+            <span class="tooth"></span>
+            <span class="tooth"></span>
+            <span class="tooth fang"></span>
+          </div>
+          <div class="preview-eyes">
+            <span class="preview-eye"><span class="preview-pupil"></span></span>
+            <span class="preview-eye"><span class="preview-pupil"></span></span>
+          </div>
+        </div>
+      </div>
+      <h1 id="start-title">भूखा गड्डा</h1>
+      <p class="modal-subtitle">
+        दो आँखों वाला शरारती गड्डा! छोटी चीज़ों से शुरुआत करो, बड़े बनो और पूरा शहर निगल जाओ।
+      </p>
+
+      <div class="mode-grid" role="radiogroup" aria-label="गेम मोड चुनें">
+        <label class="mode-option">
+          <input type="radio" name="game-mode" value="zen" checked />
+          <span class="mode-card">
+            <strong>♾️ अनलिमिटेड टाइम</strong>
+            <small>बिना किसी टाइम लिमिट के आराम से पूरा शहर निगल जाओ</small>
+          </span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="game-mode" value="arcade" />
+          <span class="mode-card">
+            <strong>⏱️ टाइम चैलेंज (90 सेकंड)</strong>
+            <small>समय खत्म होने से पहले ज़्यादा से ज़्यादा चीज़ें खाओ</small>
+          </span>
+        </label>
+      </div>
+
+      <p class="high-score-line">
+        बेस्ट स्कोर: <strong id="start-best">0</strong>
+      </p>
+
+      <form method="dialog" class="modal-actions">
+        <button type="submit" value="play" class="primary-btn" autofocus>खेलना शुरू करें</button>
+        <a href="fish.html" class="secondary-btn link-btn">🐟 मछली वाला गेम खेलें</a>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Pause Modal -->
+  <dialog id="pause-dialog" aria-labelledby="pause-title" closedby="any">
+    <div class="modal-card compact">
+      <h1 id="pause-title">गेम रुका हुआ है</h1>
+      <p class="modal-subtitle">थोड़ा आराम कर लो — गड्डा इंतज़ार कर रहा है 👀</p>
+      <form method="dialog" class="modal-actions">
+        <button type="submit" value="resume" class="primary-btn" autofocus>जारी रखें</button>
+        <button type="submit" value="restart" class="secondary-btn">नया शहर शुरू करें</button>
+        <button type="submit" value="menu" class="secondary-btn">मोड बदलें</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Result / Victory Modal -->
+  <dialog id="result-dialog" aria-labelledby="result-title" closedby="none">
+    <div class="modal-card">
+      <div id="result-emoji" class="result-emoji" aria-hidden="true">🎉</div>
+      <h1 id="result-title">कमाल कर दिया!</h1>
+      <p id="result-message" class="modal-subtitle"></p>
+
+      <dl class="result-stats">
+        <div>
+          <dt>कुल स्कोर</dt>
+          <dd id="res-score">0</dd>
+        </div>
+        <div>
+          <dt>चीज़ें खाईं</dt>
+          <dd id="res-eaten">0%</dd>
+        </div>
+        <div>
+          <dt>अंतिम आकार</dt>
+          <dd id="res-size">1.0x</dd>
+        </div>
+        <div>
+          <dt>बेस्ट स्कोर</dt>
+          <dd id="res-best">0</dd>
+        </div>
+      </dl>
+
+      <form method="dialog" class="modal-actions">
+        <button type="submit" value="again" class="primary-btn" autofocus>फिर से खेलें</button>
+        <button type="submit" value="menu" class="secondary-btn">मोड बदलें</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="game.js"></script>
+</body>
+</html>

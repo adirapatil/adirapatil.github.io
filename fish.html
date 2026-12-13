@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>मछली का शिकार — Fish Evolution</title>
+  <link rel="stylesheet" href="fish.css" />
+</head>
+<body>
+  <div class="ocean-shell">
+    <header class="hud-bar" aria-label="मछली गेम जानकारी और कंट्रोल">
+      <div class="hud-brand">
+        <span class="brand-icon" aria-hidden="true">🐟</span>
+        <span class="brand-title">बड़ी मछली खाओ</span>
+      </div>
+
+      <div class="hud-stats" role="status" aria-live="polite">
+        <div class="level-box" aria-label="मछली का लेवल और प्रोग्रेस">
+          <div class="level-head">
+            <span class="level-badge" id="hud-level">लेवल 1</span>
+            <span class="level-xp-text" id="hud-xp-text">0 / 5</span>
+          </div>
+          <div class="xp-track" aria-hidden="true">
+            <div class="xp-fill" id="hud-xp-fill"></div>
+          </div>
+        </div>
+
+        <div class="power-box" aria-label="मछली का पावर">
+          <div class="level-head">
+            <span class="power-badge">⚡ पावर</span>
+            <span class="level-xp-text" id="hud-power-text">75%</span>
+          </div>
+          <div class="xp-track" aria-hidden="true">
+            <div class="power-fill" id="hud-power-fill"></div>
+          </div>
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-label">स्कोर</span>
+          <strong id="hud-score" class="stat-value">0</strong>
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-label">खाईं</span>
+          <strong id="hud-eaten" class="stat-value">0</strong>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-speed" type="button" class="speed-btn" aria-label="मछली की स्पीड बदलें: स्लो, मीडियम या तेज़" title="स्पीड बदलें">
+          🐠 मीडियम
+        </button>
+        <a href="index.html" class="nav-game-btn" title="भूखा गड्डा गेम पर वापस जाएं">
+          <span aria-hidden="true">👀</span>
+          <span>भूखा गड्डा</span>
+        </a>
+        <button id="btn-sound" type="button" class="icon-btn" aria-label="आवाज़ बंद या चालू करें" title="आवाज़">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+        <button id="btn-pause" type="button" class="icon-btn" aria-label="गेम रोकें या चलाएं" title="रोकें / चलाएं (P)">
+          <span id="pause-icon" aria-hidden="true">⏸️</span>
+        </button>
+        <button id="btn-restart" type="button" class="icon-btn" aria-label="नया गेम शुरू करें" title="फिर से शुरू करें">
+          <span aria-hidden="true">🔄</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="ocean-stage">
+      <canvas
+        id="fish-canvas"
+        tabindex="0"
+        aria-label="बड़ी मछली खाओ गेम कैनवास — माउस, टच या एरो की से अपनी मछली तैराएं"
+      ></canvas>
+
+      <div id="level-toast" class="level-toast" aria-live="polite" hidden></div>
+
+      <div class="controls-hint" id="controls-hint">
+        आराम से तैराएं • मछली खाने से ⚡ पावर व लेवल बढ़ेगा • आपकी मछली कभी नहीं मरेगी 🐟
+      </div>
+    </main>
+  </div>
+
+  <!-- Start Modal -->
+  <dialog id="start-dialog" aria-labelledby="start-title" closedby="none">
+    <div class="modal-card">
+      <div class="hero-fish-badge" aria-hidden="true">🐠 ➔ 🦈 ➔ 🐋</div>
+      <h1 id="start-title">बड़ी मछली खाओ!</h1>
+      <p class="modal-subtitle">
+        <strong>लेवल 1</strong> की नन्ही मछली से शुरुआत करो, अपने बराबर या छोटे लेवल वाली मछलियाँ खाकर <strong>लेवल बढ़ाओ</strong>, और विशाल शार्क व महा-व्हेल तक को निगल जाओ!
+      </p>
+
+      <ul class="rule-list">
+        <li><span class="dot green" aria-hidden="true"></span> <strong>हरा Lv. बैज:</strong> इन्हें खाने से आपका <strong>लेवल</strong> और <strong>⚡ पावर</strong> दोनों बढ़ते हैं!</li>
+        <li><span class="dot red" aria-hidden="true"></span> <strong>लाल ⚠️ बैज:</strong> इनसे टकराने पर सिर्फ़ <strong>⚡ पावर कम</strong> होगा — <strong>आपकी मछली कभी नहीं मरेगी!</strong></li>
+        <li><span class="dot gold" aria-hidden="true"></span> <strong>क्लिक / Space:</strong> पावर खर्च करके तेज़ तैरें (स्पीड बूस्ट)!</li>
+      </ul>
+
+      <p class="best-line">
+        बेस्ट लेवल: <strong id="start-best-level">लेवल 1</strong> • बेस्ट स्कोर: <strong id="start-best-score">0</strong>
+      </p>
+
+      <form method="dialog" class="modal-actions">
+        <button type="submit" value="play" class="primary-btn" autofocus>समुद्र में कूदें 🌊</button>
+        <a href="index.html" class="secondary-btn link-btn">👀 भूखा गड्डा गेम खोलें</a>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Pause Modal -->
+  <dialog id="pause-dialog" aria-labelledby="pause-title" closedby="any">
+    <div class="modal-card compact">
+      <h1 id="pause-title">गेम रुका हुआ है</h1>
+      <p class="modal-subtitle">मछलियाँ समुद्र में आपका इंतज़ार कर रही हैं 🐟</p>
+      <form method="dialog" class="modal-actions">
+        <button type="submit" value="resume" class="primary-btn" autofocus>जारी रखें</button>
+        <button type="submit" value="restart" class="secondary-btn">फिर से शुरू करें</button>
+        <a href="index.html" class="secondary-btn link-btn">👀 भूखा गड्डा पर जाएं</a>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Game Over Modal -->
+  <dialog id="gameover-dialog" aria-labelledby="gameover-title" closedby="none">
+    <div class="modal-card">
+      <div id="over-emoji" class="result-emoji" aria-hidden="true">🦈💦</div>
+      <h1 id="gameover-title">बड़ी मछली ने पकड़ लिया!</h1>
+      <p id="over-message" class="modal-subtitle">फिर से कोशिश करो और समुद्र के राजा बनो!</p>
+
+      <dl class="result-stats">
+        <div>
+          <dt>आपका लेवल</dt>
+          <dd id="res-level">लेवल 1</dd>
+        </div>
+        <div>
+          <dt>कुल स्कोर</dt>
+          <dd id="res-score">0</dd>
+        </div>
+        <div>
+          <dt>मछलियाँ खाईं</dt>
+          <dd id="res-eaten">0</dd>
+        </div>
+        <div>
+          <dt>बेस्ट लेवल</dt>
+          <dd id="res-best-level">लेवल 1</dd>
+        </div>
+      </dl>
+
+      <form method="dialog" class="modal-actions">
+        <button type="submit" value="again" class="primary-btn" autofocus>फिर से खेलें 🐟</button>
+        <a href="index.html" class="secondary-btn link-btn">👀 भूखा गड्डा पर जाएं</a>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="fish.js"></script>
+</body>
+</html>
