@@ -1,0 +1,12 @@
+[package]
+name = "mini-games-catalog"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mini-games-core.workspace = true
+mini-games-engines.workspace = true
+mini-games-storage.workspace = true
+getrandom.workspace = true
+serde.workspace = true

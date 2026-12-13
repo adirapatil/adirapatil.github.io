@@ -1,0 +1,13 @@
+[package]
+name = "mini-games-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# Core RSX, hooks, signals, and HTML elements ONLY — strictly NO web/desktop/mobile renderer features
+dioxus = { workspace = true, features = ["lib"] }
+mini-games-core.workspace = true
+mini-games-engines.workspace = true
+mini-games-catalog.workspace = true
+mini-games-storage.workspace = true

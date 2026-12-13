@@ -1,0 +1,89 @@
+name: Build & Deploy Web (WASM) to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DX_VERSION: "v0.7.12"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable with wasm32 & android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown,aarch64-linux-android
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify shared unit tests & 112-game catalog
+        run: make test-shared
+
+      - name: Verify strict Cargo feature-flag isolation
+        run: make verify-isolation
+
+      - name: Cross-check Android target compilation
+        run: cargo check -p mini-games-android --target aarch64-linux-android
+
+      - name: Install verified Dioxus CLI (dx)
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP_DIR="$(mktemp -d)"
+          ARCHIVE="dx-x86_64-unknown-linux-gnu.tar.gz"
+          CHECKSUM="dx-x86_64-unknown-linux-gnu.sha256"
+          BASE_URL="https://github.com/DioxusLabs/dioxus/releases/download/${DX_VERSION}"
+          curl -fsSL "${BASE_URL}/${ARCHIVE}" -o "${TMP_DIR}/${ARCHIVE}"
+          curl -fsSL "${BASE_URL}/${CHECKSUM}" -o "${TMP_DIR}/${CHECKSUM}"
+          EXPECTED="$(grep 'tar.gz' "${TMP_DIR}/${CHECKSUM}" | awk '{print $1}')"
+          echo "${EXPECTED}  ${TMP_DIR}/${ARCHIVE}" | sha256sum -c -
+          tar -xzf "${TMP_DIR}/${ARCHIVE}" -C "${TMP_DIR}"
+          DX_BIN="$(find "${TMP_DIR}" -type f -name dx | head -n 1)"
+          install -Dm755 "${DX_BIN}" "${HOME}/.cargo/bin/dx"
+          dx --version
+
+      - name: Build isolated Web (WASM) release bundle
+        run: |
+          make clean
+          make build-web
+
+      - name: Stage GitHub Pages metadata (CNAME, .nojekyll, 404 fallback)
+        run: |
+          cp CNAME dist/web/CNAME
+          cp .nojekyll dist/web/.nojekyll
+          cp dist/web/index.html dist/web/404.html
+          ls -la dist/web/ dist/web/assets/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/web
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

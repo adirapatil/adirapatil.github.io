@@ -1,0 +1,12 @@
+[package]
+name = "mini-games-macos"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dioxus = { workspace = true, features = ["lib", "launch", "desktop"] }
+mini-games-core.workspace = true
+mini-games-catalog.workspace = true
+mini-games-storage.workspace = true
+mini-games-ui.workspace = true

@@ -1,0 +1,9 @@
+[application]
+name = "MiniGamesHub"
+default_platform = "android"
+asset_dir = "../../assets"
+
+[bundle]
+identifier = "com.minigameshub.android"
+publisher = "MiniGamesHub"
+icon = ["../../assets/icons/android-foreground.svg"]

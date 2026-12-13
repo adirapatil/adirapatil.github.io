@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/game-core",
+    "crates/game-engines",
+    "crates/game-catalog",
+    "crates/hub-storage",
+    "crates/hub-ui",
+    "apps/web",
+    "apps/macos",
+    "apps/android",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+# Core pins — ZERO default renderer features to prevent cross-target feature leakage
+dioxus = { version = "0.7.10", default-features = false }
+getrandom = { version = "0.2.17", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Target-specific crates (used strictly under target cfg or leaf apps)
+web-sys = { version = "0.3", features = ["Window", "Storage"] }
+wasm-bindgen = "0.2"
+console_error_panic_hook = "0.1"
+
+# Workspace internal crates
+mini-games-core = { path = "crates/game-core" }
+mini-games-engines = { path = "crates/game-engines" }
+mini-games-catalog = { path = "crates/game-catalog" }
+mini-games-storage = { path = "crates/hub-storage" }
+mini-games-ui = { path = "crates/hub-ui" }

@@ -1,0 +1,15 @@
+[package]
+name = "mini-games-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dioxus = { workspace = true, features = ["lib", "launch", "web"] }
+getrandom = { workspace = true, features = ["js"] }
+web-sys = { workspace = true, features = ["Location"] }
+console_error_panic_hook.workspace = true
+mini-games-core.workspace = true
+mini-games-catalog.workspace = true
+mini-games-storage.workspace = true
+mini-games-ui.workspace = true
