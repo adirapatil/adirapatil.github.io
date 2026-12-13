@@ -31,7 +31,7 @@ jobs:
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
 
-      - name: Verify shared unit tests & 112-game catalog
+      - name: Verify shared unit tests & 3-game WebGPU catalog
         run: make test-shared
 
       - name: Verify strict Cargo feature-flag isolation

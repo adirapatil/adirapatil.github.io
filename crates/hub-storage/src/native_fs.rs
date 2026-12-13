@@ -23,11 +23,11 @@ impl NativeFileStorage {
                     {
                         p.push("Library");
                         p.push("Application Support");
-                        p.push("MiniGamesHub");
+                        p.push("WebGPUArcade");
                     }
                     #[cfg(not(target_os = "macos"))]
                     {
-                        p.push(".mini_games_hub");
+                        p.push(".webgpu_arcade");
                     }
                     p
                 })
@@ -61,17 +61,67 @@ impl StorageBackend for NativeFileStorage {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::models::STORAGE_KEY;
 
     #[test]
-    fn atomic_roundtrip_persists_randomizer_and_scores() {
-        let dir = std::env::temp_dir().join(format!("mgh_test_{}", std::process::id()));
+    fn storage_key_is_v2() {
+        assert_eq!(STORAGE_KEY, "webgpu_arcade_hub_v2");
+    }
+
+    #[test]
+    fn atomic_roundtrip_persists_locale_muted_signed_scores_and_play_counts() {
+        let dir = std::env::temp_dir().join(format!("wga_storage_test_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
         let store = NativeFileStorage::new(dir.join("hub_state.json"));
+
         let mut st = PersistedHubState::default();
-        st.randomizer.record_played(42);
-        st.record_score(42, 990);
+        st.set_locale(Some("hi"));
+        st.set_muted(true);
+        st.record_score("hungry-hole", -45);
+        st.record_score("hungry-hole", -20);
+        st.record_score("hungry-hole", -60);
+        st.record_score("fish-evolution", -15);
+        st.record_score("neon-prism", 1250);
+        st.record_score("neon-prism", 800);
+        st.increment_play_count("hungry-hole");
+        st.increment_play_count("hungry-hole");
+        st.increment_play_count("fish-evolution");
+
+        assert_eq!(st.best_score("hungry-hole"), Some(-20));
+        assert_eq!(st.best_score("fish-evolution"), Some(-15));
+        assert_eq!(st.best_score("neon-prism"), Some(1250));
+        assert_eq!(st.best_score("missing"), None);
+
         store.save_state(&st).expect("save succeeds");
         let loaded = store.load_state();
         assert_eq!(loaded, st);
+        assert_eq!(loaded.locale.as_deref(), Some("hi"));
+        assert!(loaded.muted);
+        assert_eq!(loaded.best_scores.get("hungry-hole"), Some(&-20));
+        assert_eq!(loaded.best_scores.get("fish-evolution"), Some(&-15));
+        assert_eq!(loaded.best_scores.get("neon-prism"), Some(&1250));
+        assert_eq!(loaded.play_counts.get("hungry-hole"), Some(&2));
+        assert_eq!(loaded.play_counts.get("fish-evolution"), Some(&1));
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn partial_json_uses_serde_defaults() {
+        let dir =
+            std::env::temp_dir().join(format!("wga_storage_partial_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("hub_state.json");
+        fs::write(&path, r#"{"best_scores":{"fish-evolution":-10}}"#).unwrap();
+
+        let store = NativeFileStorage::new(path);
+        let loaded = store.load_state();
+        assert_eq!(loaded.locale, None);
+        assert!(!loaded.muted);
+        assert_eq!(loaded.best_scores.get("fish-evolution"), Some(&-10));
+        assert!(loaded.play_counts.is_empty());
+
         let _ = fs::remove_dir_all(&dir);
     }
 }

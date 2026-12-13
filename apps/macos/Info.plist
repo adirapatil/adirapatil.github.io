@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleName</key>
-  <string>MiniGamesHub</string>
+  <string>WebGPU Arcade</string>
   <key>CFBundleDisplayName</key>
-  <string>100+ Mini-Games Hub</string>
+  <string>WebGPU Arcade</string>
   <key>CFBundleIdentifier</key>
-  <string>com.minigameshub.desktop</string>
+  <string>com.webgpuarcade.desktop</string>
   <key>CFBundleVersion</key>
   <string>0.1.0</string>
   <key>CFBundleShortVersionString</key>

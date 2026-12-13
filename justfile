@@ -18,16 +18,16 @@ test-shared:
 # Audit feature-flag isolation across all 3 platform entrypoints
 verify-isolation:
     @echo "=== Checking mini-games-ui (must have NO web/desktop/mobile) ==="
-    ! cargo tree -p mini-games-ui -e features | grep -E "dioxus-web|dioxus-desktop|dioxus/web|dioxus/desktop|dioxus/mobile"
-    @echo "=== Checking mini-games-web (web + getrandom/js ONLY) ==="
+    ! cargo tree -p mini-games-ui -e features | grep -E 'dioxus-web|dioxus-desktop|dioxus feature "web"|dioxus feature "desktop"|dioxus feature "mobile"'
+    @echo "=== Checking mini-games-web (web ONLY, NO desktop/mobile) ==="
     cargo tree -p mini-games-web -e features --target wasm32-unknown-unknown | grep -q "dioxus-web"
-    ! cargo tree -p mini-games-web -e features --target wasm32-unknown-unknown | grep -E "dioxus-desktop|dioxus/desktop|dioxus/mobile"
+    ! cargo tree -p mini-games-web -e features --target wasm32-unknown-unknown | grep -E 'dioxus-desktop|dioxus feature "desktop"|dioxus feature "mobile"'
     @echo "=== Checking mini-games-macos (desktop ONLY, NO web/mobile/getrandom js) ==="
     cargo tree -p mini-games-macos -e features | grep -q "dioxus-desktop"
-    ! cargo tree -p mini-games-macos -e features | grep -E "dioxus-web|dioxus/web|dioxus/mobile|getrandom feature \"js\""
+    ! cargo tree -p mini-games-macos -e features | grep -E 'dioxus-web|dioxus feature "web"|dioxus feature "mobile"|getrandom feature "js"'
     @echo "=== Checking mini-games-android (mobile ONLY, NO web/desktop/getrandom js) ==="
-    cargo tree -p mini-games-android -e features --target aarch64-linux-android | grep -q "dioxus feature \"mobile\""
-    ! cargo tree -p mini-games-android -e features --target aarch64-linux-android | grep -E "dioxus-web|dioxus/web|dioxus/desktop|getrandom feature \"js\""
+    cargo tree -p mini-games-android -e features --target aarch64-linux-android | grep -q 'dioxus feature "mobile"'
+    ! cargo tree -p mini-games-android -e features --target aarch64-linux-android | grep -E 'dioxus-web|dioxus feature "web"|dioxus feature "desktop"|getrandom feature "js"'
     @echo "Feature-flag isolation verified: PASS"
 
 # Bundle Web (WASM) into dist/web/

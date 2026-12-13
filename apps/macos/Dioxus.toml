@@ -1,9 +1,9 @@
 [application]
-name = "MiniGamesHub"
+name = "WebGPU Arcade"
 default_platform = "desktop"
 asset_dir = "../../assets"
 
 [bundle]
-identifier = "com.minigameshub.desktop"
-publisher = "MiniGamesHub"
+identifier = "com.webgpuarcade.desktop"
+publisher = "WebGPU Arcade"
 icon = ["../../assets/icons/app-icon.svg"]

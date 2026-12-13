@@ -1,9 +1,9 @@
 [application]
-name = "MiniGamesHub"
+name = "WebGPU Arcade"
 default_platform = "android"
 asset_dir = "../../assets"
 
 [bundle]
-identifier = "com.minigameshub.android"
-publisher = "MiniGamesHub"
+identifier = "com.webgpuarcade.android"
+publisher = "WebGPU Arcade"
 icon = ["../../assets/icons/android-foreground.svg"]

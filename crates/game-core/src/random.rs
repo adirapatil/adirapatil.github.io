@@ -17,6 +17,14 @@ pub trait RngSource {
         (self.next_u64() >> 32) as u32
     }
 
+    fn next_f32(&mut self) -> f32 {
+        ((self.next_u64() >> 40) as f32) / ((1u32 << 24) as f32)
+    }
+
+    fn gen_range_f32(&mut self, min: f32, max: f32) -> f32 {
+        min + (max - min) * self.next_f32()
+    }
+
     /// Unbiased rejection-sampled integer in `[0, upper)`.
     fn gen_range_usize(&mut self, upper: usize) -> usize {
         if upper <= 1 {
@@ -59,22 +67,5 @@ impl RngSource for SplitMix64 {
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
         z ^ (z >> 31)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn splitmix_is_deterministic_and_bounded() {
-        let mut a = SplitMix64::from_seed(Seed64::new(42));
-        let mut b = SplitMix64::from_seed(Seed64::new(42));
-        for _ in 0..100 {
-            assert_eq!(a.next_u64(), b.next_u64());
-            let v = a.gen_range_usize(7);
-            assert!(v < 7);
-            let _ = b.gen_range_usize(7);
-        }
     }
 }

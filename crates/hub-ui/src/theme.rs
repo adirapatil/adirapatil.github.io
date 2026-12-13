@@ -1,13 +1,8 @@
-pub const HUB_STYLESHEET: &str = include_str!("../../../assets/styles/hub.css");
-pub const APP_ICON_SVG: &str = include_str!("../../../assets/icons/app-icon.svg");
+pub const TOKENS_CSS: &str = include_str!("../../../assets/styles/tokens.css");
+pub const HUB_CSS: &str = include_str!("../../../assets/styles/main.css");
 
-pub const fn palette_color(idx: u8) -> &'static str {
-    match idx % 6 {
-        1 => "#ef4444",
-        2 => "#38bdf8",
-        3 => "#4ade80",
-        4 => "#fbbf24",
-        5 => "#a855f7",
-        _ => "#f97316",
-    }
-}
+pub const BACKDROP_WGSL: &str = include_str!("../../../assets/shaders/backdrop.wgsl");
+pub const INSTANCED2D_WGSL: &str = include_str!("../../../assets/shaders/instanced2d.wgsl");
+pub const PARTICLES_WGSL: &str = include_str!("../../../assets/shaders/particles.wgsl");
+
+pub const APP_ICON_SVG: &str = include_str!("../../../assets/icons/app-icon.svg");

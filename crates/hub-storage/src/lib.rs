@@ -8,7 +8,7 @@ pub mod web_storage;
 pub mod native_fs;
 
 pub use backend::StorageBackend;
-pub use models::{PersistedHubState, RandomizerHistory};
+pub use models::{PersistedHubState, STORAGE_KEY};
 
 #[cfg(target_arch = "wasm32")]
 pub fn default_storage() -> Box<dyn StorageBackend> {

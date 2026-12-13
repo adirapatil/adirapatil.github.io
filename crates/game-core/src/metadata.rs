@@ -1,95 +1,69 @@
-use crate::input::InputProfile;
+use crate::locale::LocalizedText;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-pub struct GameId(pub u16);
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum EngineKind {
-    Grid,
-    Reflex,
-    Arcade,
-    WordMath,
-    Strategy,
-    Memory,
-    Tabletop,
+pub enum GameId {
+    HungryHole,
+    FishEvolution,
+    NeonPrism,
 }
 
-impl EngineKind {
-    pub const ALL: [EngineKind; 7] = [
-        EngineKind::Grid,
-        EngineKind::Reflex,
-        EngineKind::Arcade,
-        EngineKind::WordMath,
-        EngineKind::Strategy,
-        EngineKind::Memory,
-        EngineKind::Tabletop,
+impl GameId {
+    pub const ALL: [GameId; 3] = [
+        GameId::HungryHole,
+        GameId::FishEvolution,
+        GameId::NeonPrism,
     ];
 
-    pub const fn label(self) -> &'static str {
+    pub const fn slug(self) -> &'static str {
         match self {
-            EngineKind::Grid => "Grid & Logic",
-            EngineKind::Reflex => "Reflex & Rhythm",
-            EngineKind::Arcade => "Arcade",
-            EngineKind::WordMath => "Word & Math",
-            EngineKind::Strategy => "Strategy",
-            EngineKind::Memory => "Memory",
-            EngineKind::Tabletop => "Cards & Dice",
+            GameId::HungryHole => "hungry-hole",
+            GameId::FishEvolution => "fish-evolution",
+            GameId::NeonPrism => "neon-prism",
+        }
+    }
+
+    pub fn from_slug(slug: &str) -> Option<GameId> {
+        match slug.trim().to_ascii_lowercase().as_str() {
+            "hungry-hole" => Some(GameId::HungryHole),
+            "fish-evolution" => Some(GameId::FishEvolution),
+            "neon-prism" => Some(GameId::NeonPrism),
+            _ => None,
         }
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum GameCategory {
-    GridPuzzle,
-    ReflexTiming,
-    ArcadeAction,
-    WordAndMath,
-    BoardStrategy,
-    MemoryPattern,
-    CardsAndDice,
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct GameModeOption {
+    pub id: &'static str,
+    pub label: LocalizedText,
+    pub description: LocalizedText,
 }
 
-impl GameCategory {
-    pub const fn from_engine(engine: EngineKind) -> Self {
-        match engine {
-            EngineKind::Grid => GameCategory::GridPuzzle,
-            EngineKind::Reflex => GameCategory::ReflexTiming,
-            EngineKind::Arcade => GameCategory::ArcadeAction,
-            EngineKind::WordMath => GameCategory::WordAndMath,
-            EngineKind::Strategy => GameCategory::BoardStrategy,
-            EngineKind::Memory => GameCategory::MemoryPattern,
-            EngineKind::Tabletop => GameCategory::CardsAndDice,
-        }
-    }
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct GameOptionChoice {
+    pub value: &'static str,
+    pub label: LocalizedText,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum DifficultyTag {
-    Casual,
-    Standard,
-    Hard,
-    Expert,
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct GameOptionDef {
+    pub id: &'static str,
+    pub label: LocalizedText,
+    pub choices: &'static [GameOptionChoice],
+    pub default_value: &'static str,
 }
 
-impl DifficultyTag {
-    pub const fn label(self) -> &'static str {
-        match self {
-            DifficultyTag::Casual => "Casual",
-            DifficultyTag::Standard => "Standard",
-            DifficultyTag::Hard => "Hard",
-            DifficultyTag::Expert => "Expert",
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct GameMeta {
     pub id: GameId,
-    pub title: &'static str,
-    pub subtitle: &'static str,
-    pub category: GameCategory,
-    pub engine: EngineKind,
-    pub difficulty: DifficultyTag,
-    pub input_profile: InputProfile,
+    pub title: LocalizedText,
+    pub subtitle: LocalizedText,
+    pub tagline: LocalizedText,
+    pub badge: LocalizedText,
+    pub rules: &'static [LocalizedText],
+    pub controls_hint: LocalizedText,
+    pub accent_color: &'static str,
+    pub icon: &'static str,
+    pub action_button_label: Option<LocalizedText>,
 }

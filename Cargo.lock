@@ -3056,7 +3056,6 @@ dependencies = [
  "getrandom 0.2.17",
  "mini-games-core",
  "mini-games-engines",
- "mini-games-storage",
  "serde",
 ]
 
@@ -3105,6 +3104,8 @@ dependencies = [
  "mini-games-core",
  "mini-games-engines",
  "mini-games-storage",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -3114,10 +3115,15 @@ dependencies = [
  "console_error_panic_hook",
  "dioxus",
  "getrandom 0.2.17",
+ "js-sys",
  "mini-games-catalog",
  "mini-games-core",
  "mini-games-storage",
  "mini-games-ui",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-sys",
 ]
 
